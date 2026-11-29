@@ -126,7 +126,7 @@ export default function ChatBot() {
             {quickReplies.map(({ label, icon: Icon, question }) => (
               <button key={label} onClick={() => sendMessage(question)}>
                 {typeof Icon === 'string' ? <span className="quick-reply-symbol">{Icon}</span> : <Icon size={16} />}
-                {label}<span aria-hidden="true">↗</span>
+                {label}
               </button>
             ))}
           </div>}

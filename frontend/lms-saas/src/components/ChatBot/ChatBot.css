@@ -93,7 +93,6 @@
 .quick-replies p { margin: 0 0 2px; color: #99978c; font-size: 9px; font-weight: 700; letter-spacing: .1em; }
 .quick-replies button { display: flex; align-items: center; gap: 9px; min-height: 39px; padding: 0 11px; border: 1px solid #e9e7dd; border-radius: 11px; background: #fff; color: #4d4f3e; cursor: pointer; font-family: inherit; font-size: 12px; font-weight: 500; text-align: left; transition: border-color .16s ease, background .16s ease; }
 .quick-replies button:hover { border-color: #a5a77f; background: #f8f7f1; }
-.quick-replies button > span:last-child { margin-left: auto; color: #aaa99b; }
 .quick-reply-symbol { display: grid; width: 16px; place-items: center; color: #777f4a; font-size: 14px; font-weight: 700; }
 
 .chatbot-input { display: flex; align-items: center; gap: 9px; margin: 0 14px; padding: 8px 8px 8px 14px; border: 1px solid #e8e6dc; border-radius: 14px; background: white; box-shadow: 0 3px 12px rgba(40, 39, 29, .035); }

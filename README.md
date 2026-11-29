@@ -48,3 +48,13 @@ Set the frontend API URL in `frontend/lms-saas/.env` when it differs from the lo
 | `frontend/lms-saas` | `npm run lint` | Lint frontend source |
 
 Environment files, dependencies, logs, and build output are local runtime files and should not be committed.
+
+## Production layout
+
+- Frontend: Vercel project rooted at `frontend/lms-saas`.
+- API: Render web service configured by the repository-level `render.yaml`.
+- Database: MongoDB Atlas. MongoDB Compass can connect to and inspect the Atlas cluster; it does not host the production database.
+
+Deploy Render first with `MONGODB_URI` and `JWT_SECRET`. Then set `VITE_API_URL` on Vercel to the Render service URL followed by `/api` (for example, `https://your-api.onrender.com/api`). After Vercel provides the site URL, set that origin as Render's `FRONTEND_URL`. Never commit real environment values.
+
+The API currently stores course and assignment uploads on its local filesystem. On a free Render service, uploaded files are temporary and may disappear after a restart or deploy.

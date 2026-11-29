@@ -7,7 +7,6 @@ import CourseCard from "../../components/CourseCard/CourseCard";
 import "../../styles/lms-theme.css";
 import "./InstructorDashboard.css";
 
-const BASE_URL = "http://localhost:5000";
 
 export default function InstructorDashboard() {
   const navigate = useNavigate();

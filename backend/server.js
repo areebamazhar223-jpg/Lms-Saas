@@ -39,9 +39,23 @@ const app = express();
 // CORS
 // ===============================
 
+const allowedOrigins = (process.env.FRONTEND_URL || "")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 app.use(
   cors({
-    origin: true,
+    origin(origin, callback) {
+      const isLocalDevelopment = process.env.NODE_ENV !== "production"
+        && (!origin || /^http:\/\/localhost:\d+$/.test(origin));
+
+      if (!origin || allowedOrigins.includes(origin) || isLocalDevelopment) {
+        return callback(null, true);
+      }
+
+      return callback(new Error("Origin is not allowed by CORS"));
+    },
     credentials: true,
   })
 );
@@ -138,14 +152,10 @@ app.use((err, req, res, next) => {
 // SERVER START
 // ===============================
 
-// Local development
-if (process.env.NODE_ENV !== "production") {
-  const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 5000;
 
-  app.listen(PORT, () => {
-    console.log(`✅ Server running on http://localhost:${PORT}`);
-  });
-}
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`✅ Server listening on port ${PORT}`);
+});
 
-// Export for Vercel
 export default app;

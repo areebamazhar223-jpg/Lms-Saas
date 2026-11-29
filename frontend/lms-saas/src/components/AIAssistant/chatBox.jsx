@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Send, Bot, User, Loader2 } from "lucide-react";
+import { API_BASE_URL } from "../../services/api";
 import "./ChatBox.css";
 
-const API_URL = "http://localhost:5000/api/ai/chat";
+const API_URL = `${API_BASE_URL}/ai/chat`;
 
 function ChatBox() {
   const [message, setMessage] = useState("");

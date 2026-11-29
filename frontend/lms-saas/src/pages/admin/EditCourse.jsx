@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
-import api from "../../services/api";
+import api, { API_ORIGIN } from "../../services/api";
 import "./EditCourse.css";
 
-const BASE_URL = "http://localhost:5000";
 
 function EditCourse() {
 
@@ -131,7 +130,7 @@ const fileName = currentThumbnail
   .replace(/^uploads[\\/]/, "")
   .trim();
 
-return `${BASE_URL}/uploads/${encodeURIComponent(fileName)}`;
+return `${API_ORIGIN}/uploads/${encodeURIComponent(fileName)}`;
 
 };
 

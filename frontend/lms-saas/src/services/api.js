@@ -1,10 +1,12 @@
 import axios from "axios";
 
-// Base URL: env var with fallback to localhost
-const baseURL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+// Set VITE_API_URL to the deployed API URL in production.
+export const API_BASE_URL = (import.meta.env.VITE_API_URL || "http://localhost:5000/api")
+  .replace(/\/+$/, "");
+export const API_ORIGIN = API_BASE_URL.replace(/\/api$/i, "");
 
 const api = axios.create({
-  baseURL,
+  baseURL: API_BASE_URL,
   headers: {
     "Content-Type": "application/json",
   },

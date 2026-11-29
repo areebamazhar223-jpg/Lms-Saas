@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Search, Play } from "lucide-react";
-import api from "../../services/api";
+import api, { API_ORIGIN } from "../../services/api";
 import "./Courses.css";
 
 
-const BASE_URL = "http://localhost:5000";
 
 
 function Courses() {
@@ -210,7 +209,7 @@ function Courses() {
 
 
 
-    return `${BASE_URL}/uploads/${encodeURIComponent(fileName)}`;
+    return `${API_ORIGIN}/uploads/${encodeURIComponent(fileName)}`;
 
 
   };

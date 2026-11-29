@@ -2,11 +2,10 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Play } from "lucide-react";
 
-import api from "../../services/api";
+import api, { API_ORIGIN } from "../../services/api";
 import "./MyCourses.css";
 
 
-const BASE_URL = "http://localhost:5000";
 
 
 function MyCourses() {
@@ -48,7 +47,7 @@ function MyCourses() {
 
 
 
-    return `${BASE_URL}/uploads/${encodeURIComponent(fileName)}`;
+    return `${API_ORIGIN}/uploads/${encodeURIComponent(fileName)}`;
 
 
   };

@@ -1,8 +1,9 @@
 import { useState, useRef, useEffect } from "react";
 import { Bot, X, Send, Minimize2, Loader2 } from "lucide-react";
+import { API_BASE_URL } from "../../services/api";
 import "./AIAssistant.css";
 
-const API_URL = "http://localhost:5000/api/ai/chat";
+const API_URL = `${API_BASE_URL}/ai/chat`;
 
 function AIAssistant() {
   const [isOpen, setIsOpen] = useState(false);

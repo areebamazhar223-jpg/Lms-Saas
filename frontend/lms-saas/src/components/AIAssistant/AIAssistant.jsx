@@ -1,332 +1,186 @@
-import { useState, useRef, useEffect } from "react";
-import { Bot, X, Send, Minimize2, Loader2 } from "lucide-react";
-import { API_BASE_URL } from "../../services/api";
+import { useEffect, useRef, useState } from "react";
+import { Bot, Loader2, Minimize2, Send, X } from "lucide-react";
+import api from "../../services/api";
+import { useAuth } from "../../context/AuthContext";
 import "./AIAssistant.css";
 
-const API_URL = `${API_BASE_URL}/ai/chat`;
-
 function AIAssistant() {
+  const { user, loading: authLoading } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
-
   const [messages, setMessages] = useState([
     {
-      id: 1,
+      id: "welcome",
       sender: "ai",
-      text: "Hi! 👋 I'm your AI Course Assistant. I can help you with courses, enrollment, lessons, assignments, progress, and more.",
+      text: "Hi! I'm your LearnSmart AI Tutor. Ask me about your enrolled courses, lessons, or a learning topic.",
     },
   ]);
-
   const messagesEndRef = useRef(null);
 
-  // ===============================
-  // Auto Scroll
-  // ===============================
-
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({
-      behavior: "smooth",
-    });
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, loading]);
 
-  // ===============================
-  // Send Message
-  // ===============================
+  const handleSend = async (customMessage) => {
+    const trimmedMessage = (customMessage ?? message).trim();
+    if (!trimmedMessage || loading) return;
 
-  const handleSend = async (customMessage = null) => {
-    const trimmedMessage = (
-      customMessage !== null ? customMessage : message
-    ).trim();
-
-    if (!trimmedMessage || loading) {
-      return;
-    }
-
-    // User message
-    const userMessage = {
-      id: Date.now(),
-      sender: "user",
-      text: trimmedMessage,
-    };
-
-    setMessages((prev) => [...prev, userMessage]);
+    setMessages((previous) => [
+      ...previous,
+      { id: `user-${Date.now()}`, sender: "user", text: trimmedMessage },
+    ]);
     setMessage("");
     setLoading(true);
 
     try {
-      const response = await fetch(API_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
+      // The shared Axios client attaches the JWT from the current login session.
+      const response = await api.post("/ai/chat", { message: trimmedMessage });
+      setMessages((previous) => [
+        ...previous,
+        {
+          id: `ai-${Date.now()}`,
+          sender: "ai",
+          text: response.data?.message || "I couldn't generate an answer. Please try again.",
         },
-        body: JSON.stringify({
-          message: trimmedMessage,
-        }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(
-          data.message || "AI Assistant request failed"
-        );
-      }
-
-      const aiMessage = {
-        id: Date.now() + 1,
-        sender: "ai",
-        text:
-          data.message ||
-          "Sorry, I could not understand your question.",
-      };
-
-      setMessages((prev) => [...prev, aiMessage]);
+      ]);
     } catch (error) {
-      console.error("AI Assistant Error:", error);
+      console.error("AI Tutor request failed:", error);
+      const status = error.response?.status;
+      const errorText = status === 401
+        ? "Your session has expired. Please sign in again."
+        : error.response?.data?.message || "I couldn't reach the AI service. Please try again.";
 
-      const errorMessage = {
-        id: Date.now() + 1,
-        sender: "ai",
-        text: "Sorry! 😕 I couldn't connect to the AI Assistant. Please make sure your backend server is running.",
-      };
-
-      setMessages((prev) => [...prev, errorMessage]);
+      setMessages((previous) => [
+        ...previous,
+        { id: `error-${Date.now()}`, sender: "ai", text: errorText },
+      ]);
     } finally {
       setLoading(false);
     }
   };
 
-  // ===============================
-  // Enter Key
-  // ===============================
-
-  const handleKeyDown = (e) => {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
+  const handleKeyDown = (event) => {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
       handleSend();
     }
   };
 
-  // ===============================
-  // Suggestion
-  // ===============================
-
-  const handleSuggestion = (text) => {
-    setMessage(text);
-    handleSend(text);
-  };
+  if (authLoading || !user) return null;
 
   return (
     <>
-      {/* ===============================
-          Floating Button
-      =============================== */}
-
       {!isOpen && (
         <button
           type="button"
           className="ai-floating-button"
           onClick={() => setIsOpen(true)}
-          aria-label="Open AI Assistant"
+          aria-label="Open LearnSmart AI Tutor"
           aria-expanded={isOpen}
           aria-controls="learnsmart-ai-panel"
         >
           <Bot size={27} />
-
-          <span className="ai-online-dot"></span>
+          <span className="ai-online-dot" />
         </button>
       )}
 
-      {/* ===============================
-          AI Assistant
-      =============================== */}
-
       {isOpen && (
-        <div className="ai-assistant-container" id="learnsmart-ai-panel" role="dialog" aria-label="LearnSmart AI Assistant">
-
-          {/* Header */}
-
-          <div className="ai-header">
-
+        <section
+          className="ai-assistant-container"
+          id="learnsmart-ai-panel"
+          role="dialog"
+          aria-label="LearnSmart AI Tutor"
+          aria-modal="false"
+        >
+          <header className="ai-header">
             <div className="ai-header-info">
-
-              <div className="ai-icon">
-                <Bot size={22} />
-              </div>
-
+              <div className="ai-icon"><Bot size={22} /></div>
               <div>
-                <h3>LearnSmart Assistant</h3>
-
-                <span>
-                  <span className="status-dot"></span>
-                  Online
-                </span>
+                <h3>LearnSmart AI Tutor</h3>
+                <span><span className="status-dot" />Course-aware learning assistant</span>
               </div>
-
             </div>
-
             <div className="ai-header-actions">
-
-              <button
-                type="button"
-                onClick={() => setIsOpen(false)}
-                aria-label="Minimize AI Assistant"
-              >
+              <button type="button" onClick={() => setIsOpen(false)} aria-label="Minimize AI Tutor">
                 <Minimize2 size={18} />
               </button>
-
-              <button
-                type="button"
-                onClick={() => setIsOpen(false)}
-                aria-label="Close AI Assistant"
-              >
+              <button type="button" onClick={() => setIsOpen(false)} aria-label="Close AI Tutor">
                 <X size={19} />
               </button>
-
             </div>
+          </header>
 
-          </div>
-
-          {/* Messages */}
-
-          <div className="ai-messages">
-
+          <div className="ai-messages" aria-live="polite" aria-relevant="additions">
             {messages.map((item) => (
               <div
                 key={item.id}
-                className={`ai-message-row ${
-                  item.sender === "user"
-                    ? "user-row"
-                    : "ai-row"
-                }`}
+                className={`ai-message-row ${item.sender === "user" ? "user-row" : "ai-row"}`}
               >
-
                 {item.sender === "ai" && (
-                  <div className="message-avatar">
-                    <Bot size={16} />
-                  </div>
+                  <div className="message-avatar"><Bot size={16} /></div>
                 )}
-
-                <div
-                  className={`ai-message ${
-                    item.sender === "user"
-                      ? "user-message"
-                      : "assistant-message"
-                  }`}
-                >
+                <div className={`ai-message ${item.sender === "user" ? "user-message" : "assistant-message"}`}>
                   {item.text}
                 </div>
-
               </div>
             ))}
 
-            {/* Loading */}
-
             {loading && (
               <div className="ai-message-row ai-row">
-
-                <div className="message-avatar">
-                  <Bot size={16} />
-                </div>
-
+                <div className="message-avatar"><Bot size={16} /></div>
                 <div className="ai-message assistant-message ai-loading">
-                  <Loader2
-                    size={16}
-                    className="ai-loading-icon"
-                  />
-
+                  <Loader2 size={16} className="ai-loading-icon" />
                   <span>Thinking...</span>
                 </div>
-
               </div>
             )}
-
-            <div ref={messagesEndRef}></div>
-
+            <div ref={messagesEndRef} />
           </div>
-
-          {/* Suggestions */}
 
           <div className="ai-suggestions">
-
-            <button
-              type="button"
-              disabled={loading}
-              onClick={() =>
-                handleSuggestion(
-                  "How can I enroll in a course?"
-                )
-              }
-            >
-              How do I enroll?
+            <button type="button" disabled={loading} onClick={() => handleSend("Explain the lessons in my enrolled courses.")}>
+              Explain my lessons
             </button>
-
-            <button
-              type="button"
-              disabled={loading}
-              onClick={() =>
-                handleSuggestion(
-                  "Where can I submit my assignment?"
-                )
-              }
-            >
-              Assignment help
-            </button>
-
-            <button
-              type="button"
-              disabled={loading}
-              onClick={() =>
-                handleSuggestion(
-                  "Where can I find my courses?"
-                )
-              }
-            >
+            <button type="button" disabled={loading} onClick={() => handleSend("What courses am I enrolled in?")}>
               My courses
             </button>
-
+            <button type="button" disabled={loading} onClick={() => handleSend("Explain JavaScript promises with a simple example.")}>
+              Explain a topic
+            </button>
           </div>
 
-          {/* Input */}
-
-          <div className="ai-input-area">
-
+          <form
+            className="ai-input-area"
+            onSubmit={(event) => {
+              event.preventDefault();
+              handleSend();
+            }}
+          >
             <textarea
               value={message}
-              onChange={(e) => setMessage(e.target.value)}
+              onChange={(event) => setMessage(event.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Ask about your course..."
-              rows="1"
+              placeholder="Ask about your course or a learning topic..."
+              rows={1}
+              maxLength={2000}
               disabled={loading}
+              aria-label="Message the AI Tutor"
             />
-
             <button
-              type="button"
+              type="submit"
               className="ai-send-button"
-              onClick={() => handleSend()}
               disabled={!message.trim() || loading}
               aria-label="Send message"
             >
-              {loading ? (
-                <Loader2
-                  size={18}
-                  className="ai-loading-icon"
-                />
-              ) : (
-                <Send size={18} />
-              )}
+              {loading ? <Loader2 size={18} className="ai-loading-icon" /> : <Send size={18} />}
             </button>
+          </form>
 
-          </div>
-
-          {/* Footer */}
-
-          <div className="ai-footer">
-            AI Course Assistant can help you navigate your LMS.
-          </div>
-
-        </div>
+          <footer className="ai-footer">
+            AI can make mistakes. Verify important course information with your instructor.
+          </footer>
+        </section>
       )}
     </>
   );
